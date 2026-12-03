@@ -15,59 +15,59 @@
 # an interrupted extraction is retried on the next run.
 - name: Check for a completed Sysinternals installation
   ansible.windows.win_stat:
-    path: '{{ sysinternals_install_dir }}\.windows_sysinternals_installed'
-  register: windows_sysinternals_marker
+    path: '{{ ludus_sysinternals_install_dir }}\.windows_sysinternals_installed'
+  register: ludus_sysinternals_marker
 
 - name: Download and extract the Sysinternals suite
-  when: not windows_sysinternals_marker.stat.exists or sysinternals_update | bool
+  when: not ludus_sysinternals_marker.stat.exists or ludus_sysinternals_update | bool
   block:
     - name: Create a staging directory
       ansible.windows.win_tempfile:
         state: directory
         suffix: sysinternals
-      register: windows_sysinternals_staging
+      register: ludus_sysinternals_staging
 
     - name: Download the Sysinternals suite
       ansible.windows.win_get_url:
-        url: "{{ sysinternals_suite_url }}"
-        dest: '{{ windows_sysinternals_staging.path }}\SysinternalsSuite.zip'
-        checksum: "{{ sysinternals_suite_sha256 if sysinternals_suite_sha256 | length > 0 else omit }}"
-        checksum_algorithm: "{{ 'sha256' if sysinternals_suite_sha256 | length > 0 else omit }}"
+        url: "{{ ludus_sysinternals_suite_url }}"
+        dest: '{{ ludus_sysinternals_staging.path }}\SysinternalsSuite.zip'
+        checksum: "{{ ludus_sysinternals_suite_sha256 if ludus_sysinternals_suite_sha256 | length > 0 else omit }}"
+        checksum_algorithm: "{{ 'sha256' if ludus_sysinternals_suite_sha256 | length > 0 else omit }}"
         force: true
 
     - name: Ensure the install directory exists
       ansible.windows.win_file:
-        path: "{{ sysinternals_install_dir }}"
+        path: "{{ ludus_sysinternals_install_dir }}"
         state: directory
 
     - name: Extract the Sysinternals suite
       community.windows.win_unzip:
-        src: '{{ windows_sysinternals_staging.path }}\SysinternalsSuite.zip'
-        dest: "{{ sysinternals_install_dir }}"
+        src: '{{ ludus_sysinternals_staging.path }}\SysinternalsSuite.zip'
+        dest: "{{ ludus_sysinternals_install_dir }}"
 
     - name: Record the completed installation
       ansible.windows.win_copy:
-        content: "{{ sysinternals_suite_url }}\n"
-        dest: '{{ sysinternals_install_dir }}\.windows_sysinternals_installed'
+        content: "{{ ludus_sysinternals_suite_url }}\n"
+        dest: '{{ ludus_sysinternals_install_dir }}\.windows_sysinternals_installed'
   always:
     - name: Remove the staging directory
-      when: windows_sysinternals_staging.path is defined
+      when: ludus_sysinternals_staging.path is defined
       ansible.windows.win_file:
-        path: "{{ windows_sysinternals_staging.path }}"
+        path: "{{ ludus_sysinternals_staging.path }}"
         state: absent
       changed_when: false
 
 - name: Add the install directory to the machine PATH
-  when: sysinternals_add_to_path | bool
+  when: ludus_sysinternals_add_to_path | bool
   ansible.windows.win_path:
-    elements: "{{ sysinternals_install_dir }}"
+    elements: "{{ ludus_sysinternals_install_dir }}"
     scope: machine
     state: present
 
 # Tools read the global HKCU\Software\Sysinternals\EulaAccepted value. Write it
 # to the Default profile (future users) and every existing user profile.
 - name: Pre-accept the Sysinternals EULA for existing and future users
-  when: sysinternals_accept_eula | bool
+  when: ludus_sysinternals_accept_eula | bool
   ansible.windows.win_powershell:
     error_action: stop
     script: |

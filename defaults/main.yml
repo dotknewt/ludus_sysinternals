@@ -1,13 +1,13 @@
 ---
-# Public inputs use the short sysinternals_ prefix (approved design), not the
+# Public inputs use the full ludus_sysinternals_ prefix, including the role name;
 # role-directory prefix that ansible-lint derives.
 # Directory that receives the extracted suite. Shared with other tool roles;
 # this role only adds and overwrites files, it never cleans the directory.
-sysinternals_install_dir: 'C:\Tools'  # noqa: var-naming[no-role-prefix]
-sysinternals_suite_url: https://download.sysinternals.com/files/SysinternalsSuite.zip  # noqa: var-naming[no-role-prefix]
+ludus_sysinternals_install_dir: 'C:\Tools'
+ludus_sysinternals_suite_url: https://download.sysinternals.com/files/SysinternalsSuite.zip
 # Optional SHA256 of the downloaded zip. Empty skips checksum verification.
-sysinternals_suite_sha256: ""  # noqa: var-naming[no-role-prefix]
+ludus_sysinternals_suite_sha256: ""
 # Re-download and overwrite the suite on every run.
-sysinternals_update: false  # noqa: var-naming[no-role-prefix]
-sysinternals_add_to_path: true  # noqa: var-naming[no-role-prefix]
-sysinternals_accept_eula: true  # noqa: var-naming[no-role-prefix]
+ludus_sysinternals_update: false
+ludus_sysinternals_add_to_path: true
+ludus_sysinternals_accept_eula: true
