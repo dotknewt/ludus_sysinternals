@@ -13,7 +13,6 @@ Install the Sysinternals suite to a tools directory on Windows hosts.
 roles:
   - name: dotknewt.ludus_sysinternals
     src: https://github.com/dotknewt/ludus_sysinternals
-    version: 2.0.0
 collections:
   - name: ansible.windows
   - name: community.windows
